@@ -1,5 +1,6 @@
 #include <Arduino.h>
 
+// dfdffff
 #define BUTTON_PIN 0  // Кнопка подключена к GPIO0
 #define LED_PIN 2     // Светодиод подключен к GPIO2
 
@@ -22,7 +23,6 @@ void setup() {
 void loop() {
     currentButtonState = digitalRead(BUTTON_PIN);
 
-    // Антидребезг кнопки
     if (currentButtonState != lastButtonState) {
         lastDebounceTime = millis();
     }
@@ -31,7 +31,7 @@ void loop() {
         if (currentButtonState != ledState) {
             ledState = currentButtonState;
 
-            if (ledState == LOW) {  // Кнопка нажата (LOW, т.к. INPUT_PULLUP)
+            if (ledState == LOW) {
                 digitalWrite(LED_PIN, !digitalRead(LED_PIN));
 
                 if (digitalRead(LED_PIN) == HIGH) {
