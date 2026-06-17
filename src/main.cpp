@@ -1,7 +1,7 @@
 #include <Arduino.h>
 
-#define BUTTON_PIN 0  // Кнопка на GPIO0
-#define LED_PIN 2     // Светодиод на GPIO2
+#define BUTTON_PIN 0  // Кнопка подключена к GPIO0
+#define LED_PIN 2     // Светодиод подключен к GPIO2
 
 bool ledState = false;
 bool lastButtonState = HIGH;
@@ -16,32 +16,32 @@ void setup() {
     pinMode(LED_PIN, OUTPUT);
 
     digitalWrite(LED_PIN, LOW);
-    Serial.println("System started");
+    Serial.println("System started. Press button to toggle LED.");
 }
 
 void loop() {
     currentButtonState = digitalRead(BUTTON_PIN);
 
-    // Антидребезг
+    // Антидребезг кнопки
     if (currentButtonState != lastButtonState) {
         lastDebounceTime = millis();
     }
 
     if ((millis() - lastDebounceTime) > debounceDelay) {
-        // Детектирование нажатия (переход от HIGH к LOW)
-        if (currentButtonState == LOW && lastButtonState == HIGH) {
-            ledState = !ledState;
+        if (currentButtonState != ledState) {
+            ledState = currentButtonState;
 
-            if (ledState) {
-                digitalWrite(LED_PIN, HIGH);
-                Serial.println("LED ON");
-            } else {
-                digitalWrite(LED_PIN, LOW);
-                Serial.println("LED OFF");
+            if (ledState == LOW) {  // Кнопка нажата (LOW, т.к. INPUT_PULLUP)
+                digitalWrite(LED_PIN, !digitalRead(LED_PIN));
+
+                if (digitalRead(LED_PIN) == HIGH) {
+                    Serial.println("LED ON");
+                } else {
+                    Serial.println("LED OFF");
+                }
             }
         }
     }
 
     lastButtonState = currentButtonState;
-    delay(10);
 }
